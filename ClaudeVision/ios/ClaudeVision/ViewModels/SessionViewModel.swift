@@ -327,7 +327,8 @@ class SessionViewModel: ObservableObject {
     /// so the wake word works without pressing anything first. Waits a moment so
     /// the glasses' audio route isn't changed while their session is starting.
     func autoStartListening() {
-        guard isConnected, frameSourceStatus.isConnected else { return }
+        // Headset only (not registered with Meta AI): there's no glasses video to wait for.
+        guard bridge.isConnected, frameSourceStatus.isConnected || !rayBanManager.isRegistered else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self, self.isConnected, !self.speechManager.isListening,
                   !self.speechManager.isSpeaking, !self.isProcessing else { return }
