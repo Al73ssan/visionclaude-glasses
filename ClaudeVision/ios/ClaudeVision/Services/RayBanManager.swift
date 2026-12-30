@@ -137,10 +137,11 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
             registrationState = "registered"
         }
         guard isRegistered else {
-            print("[RayBan] Not registered (state: \(wearables.registrationState)) — starting registration first")
-            connectionStatus = .error("Approve VisionClaude in the Meta AI app (Settings → Connect Glasses via Meta AI).")
+            // Don't open Meta AI by ourselves: without Meta approval the glasses still work as a
+            // Bluetooth headset. Settings → Connect Glasses via Meta AI registers on request.
+            print("[RayBan] Not registered (state: \(wearables.registrationState)) — headset only, no camera")
+            connectionStatus = .disconnected
             startAfterRegistration = true
-            Task { await register() }
             return
         }
 
